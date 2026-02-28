@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Game Browser App</title>
+<style>
+  body { margin:0; font-family: Arial; background:#111; color:#fff; }
+  .nav { display:flex; justify-content:center; margin:10px; gap:10px; }
+  .nav button { padding:10px 20px; cursor:pointer; border:none; border-radius:5px; background:#444; color:#fff; }
+  .nav button:hover { background:#666; }
+  #mainContainer { padding:10px; text-align:center; }
+  .games-grid { display:grid; grid-template-columns: repeat(5, 120px); gap: 15px; justify-content:center; margin-top:10px; }
+  .game-logo { width:100px; height:100px; cursor:pointer; border:2px solid #444; border-radius:10px; transition:0.2s; }
+  .game-logo:hover { border-color:#fff; }
+  iframe, canvas { width:80%; height:500px; border:none; background:#000; }
+  #aboutBlank { margin-top:10px; padding:5px 15px; cursor:pointer; background:#900; border:none; border-radius:5px; color:#fff; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <button onclick="showPage('games')">Games</button>
+  <button onclick="showPage('browser')">Browser</button>
+  <button onclick="showPage('settings')">Settings</button>
+  <button id="aboutBlank" onclick="activatePanic()">About:blank</button>
+</div>
+
+<div id="mainContainer">
+
+  <!-- Games Page -->
+  <div id="gamesPage">
+    <h2>Game Arcade</h2>
+    <div class="games-grid">
+      <img src="https://www.crazygames.com/game/ragdoll-archers/logo.png" class="game-logo" onclick="loadGame('ragdollArchers')">
+      <img src="https://ragdollhit.com/logo.png" class="game-logo" onclick="loadGame('ragdollHit')">
+      <img src="https://thornandballoons.com/logo.png" class="game-logo" onclick="loadGame('thorns')">
+      <img src="https://classic.minecraft.net/logo.png" class="game-logo" onclick="loadGame('minecraft')">
+      <img src="https://www.gameflare.com/images/fivenights/logo.png" class="game-logo" onclick="loadGame('fiveNights')">
+    </div>
+    <div id="gameContainer">
+      <iframe id="gameFrame" src="" style="display:none;"></iframe>
+      <canvas id="customGameCanvas" style="display:none;"></canvas>
+    </div>
+  </div>
+
+  <!-- Browser Page -->
+  <div id="browserPage" style="display:none;">
+    <h2>DuckDuckGo Browser</h2>
+    <input id="searchBox" placeholder="Search DuckDuckGo" style="width:60%; padding:5px;">
+    <button onclick="searchDuckDuckGo()">Search</button>
+    <br><br>
+    <iframe id="browserFrame" src="https://duckduckgo.com/" style="width:80%; height:500px;"></iframe>
+  </div>
+
+  <!-- Settings Page -->
+  <div id="settingsPage" style="display:none;">
+    <h2>Settings</h2>
+    <p>Username:</p>
+    <input id="usernameInput" placeholder="Enter username">
+    <p>Theme:</p>
+    <select id="themeSelect" onchange="updateTheme()">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+    </select>
+  </div>
+
+</div>
+
+<script>
+// ----------------- Page Navigation -----------------
+function showPage(page) {
+  document.getElementById('gamesPage').style.display = 'none';
+  document.getElementById('browserPage').style.display = 'none';
+  document.getElementById('settingsPage').style.display = 'none';
+  document.getElementById(page+'Page').style.display = 'block';
+}
+
+// ----------------- Game Loader -----------------
+function loadGame(game) {
+  const iframe = document.getElementById('gameFrame');
+  const canvas = document.getElementById('customGameCanvas');
+  iframe.style.display='none';
+  canvas.style.display='none';
+
+  if(game==='ragdollArchers') { iframe.src="https://www.crazygames.com/game/ragdoll-archers?embed=1"; iframe.style.display='block'; }
+  else if(game==='ragdollHit') { iframe.src="https://ragdollhit.com/embed"; iframe.style.display='block'; }
+  else if(game==='thorns') { iframe.src="https://thornandballoons.com/embed"; iframe.style.display='block'; }
+  else if(game==='minecraft') { iframe.src="https://classic.minecraft.net/"; iframe.style.display='block'; }
+  else if(game==='fiveNights') { iframe.src="https://www.gameflare.com/online-game/five-nights-at-epstein-s/?embed=1"; iframe.style.display='block'; }
+  else if(game==='bloodMoney') { canvas.style.display='block'; startBloodMoney(canvas); }
+}
+
+// ----------------- DuckDuckGo Search -----------------
+function searchDuckDuckGo() {
+  const query = document.getElementById('searchBox').value;
+  document.getElementById('browserFrame').src = "https://duckduckgo.com/?q="+encodeURIComponent(query);
+}
+
+// ----------------- Custom Game Placeholder -----------------
+function startBloodMoney(canvas) {
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle='red';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='white';
+  ctx.font='30px Arial';
+  ctx.fillText('Blood Money Placeholder', 50,250);
+}
+
+// ----------------- Settings Auto Save -----------------
+const usernameInput = document.getElementById('usernameInput');
+const themeSelect = document.getElementById('themeSelect');
+
+usernameInput.value = localStorage.getItem('username') || '';
+themeSelect.value = localStorage.getItem('theme') || 'dark';
+applyTheme(themeSelect.value);
+
+usernameInput.addEventListener('input', ()=>{ localStorage.setItem('username', usernameInput.value); });
+themeSelect.addEventListener('change', ()=>{ localStorage.setItem('theme', themeSelect.value); applyTheme(themeSelect.value); });
+
+function applyTheme(theme) {
+  if(theme==='dark'){ document.body.style.background='#111'; document.body.style.color='#fff'; }
+  else{ document.body.style.background='#eee'; document.body.style.color='#000'; }
+}
+
+// ----------------- Panic / About:blank -----------------
+function activatePanic(){
+  document.getElementById('gameFrame').style.display='none';
+  document.getElementById('customGameCanvas').style.display='none';
+  document.getElementById('browserFrame').src='about:blank';
+}
+
+// ----------------- Panic Key (Escape) -----------------
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){ activatePanic(); }
+});
+</script>
+
+</body>
+</html>
